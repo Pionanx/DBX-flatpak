@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.dbx.app</id>
+  <name>DBX</name>
+  <summary>A lightweight cross-platform database client</summary>
+  <summary xml:lang="zh-CN">轻量级跨平台数据库客户端</summary>
+  <developer id="com.dbx">
+    <name>DBX contributors</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <url type="homepage">https://dbxio.com</url>
+  <url type="bugtracker">https://github.com/t8y2/dbx/issues</url>
+  <url type="vcs-browser">https://github.com/t8y2/dbx</url>
+  <launchable type="desktop-id">com.dbx.app.desktop</launchable>
+  <provides>
+    <binary>dbx</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <description>
+    <p>DBX is a lightweight database management tool with support for MySQL, PostgreSQL, SQLite, Redis, MongoDB, DuckDB, ClickHouse, SQL Server, and many other databases. It provides query editing, schema browsing, data grids, import/export tools, and an optional AI SQL assistant.</p>
+    <p xml:lang="zh-CN">DBX 是轻量级数据库管理工具，支持 MySQL、PostgreSQL、SQLite、Redis、MongoDB、DuckDB、ClickHouse、SQL Server 等多种数据库。它提供查询编辑、结构浏览、数据表格、导入导出工具以及可选的 AI SQL 助手。</p>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://dl.dbxio.com/assets/screenshot-light.png</image>
+      <caption>Main application window</caption>
+      <caption xml:lang="zh-CN">应用主窗口</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://dl.dbxio.com/assets/screenshot-dark.png</image>
+      <caption>Dark theme</caption>
+      <caption xml:lang="zh-CN">深色主题</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://dl.dbxio.com/assets/screenshot-er.png</image>
+      <caption>Entity relationship diagram</caption>
+      <caption xml:lang="zh-CN">实体关系图</caption>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="@VERSION@" date="@RELEASE_DATE@">
+      <description>
+        <p>Upstream DBX @VERSION@ release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

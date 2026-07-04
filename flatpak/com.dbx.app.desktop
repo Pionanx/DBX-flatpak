@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=DBX
+Comment=A lightweight cross-platform database client
+Comment[zh_CN]=轻量级跨平台数据库客户端
+Exec=dbx %U
+Icon=com.dbx.app
+Terminal=false
+StartupWMClass=DBX
+Categories=Development;Database;
+Keywords=Database;SQL;MySQL;PostgreSQL;SQLite;Redis;MongoDB;DuckDB;ClickHouse;
+Keywords[zh_CN]=数据库;SQL;MySQL;PostgreSQL;SQLite;Redis;MongoDB;DuckDB;ClickHouse;
+MimeType=application/sql;text/x-sql;application/vnd.sqlite3;application/x-sqlite3;x-scheme-handler/dbx;
+X-GNOME-UsesNotifications=true

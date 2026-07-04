@@ -1,0 +1,6 @@
+#!/bin/sh
+export LD_LIBRARY_PATH="/app/lib/DBX:/app/lib/dbx:/app/lib/com.dbx.app${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XCURSOR_PATH="/run/host/user-share/icons:/run/host/share/icons${XCURSOR_PATH:+:$XCURSOR_PATH}"
+export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
+
+exec /app/bin/dbx.real "$@"

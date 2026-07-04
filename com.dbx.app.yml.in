@@ -1,0 +1,161 @@
+app-id: com.dbx.app
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: dbx
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=xdg-documents:create
+  - --filesystem=xdg-download:create
+  - --filesystem=xdg-desktop:create
+  - --filesystem=xdg-pictures:create
+  - --filesystem=xdg-videos:create
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --own-name=org.kde.*
+  - --own-name=com.canonical.AppMenu.Registrar
+  - --own-name=com.dbx.app.SingleInstance
+  - --own-name=com.dbx.app.SingleInstance.*
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
+
+cleanup:
+  - /include
+  - /lib/debug
+  - /lib/pkgconfig
+  - /share/doc
+  - /share/gtk-doc
+  - /share/man
+  - '*.a'
+  - '*.la'
+
+modules:
+  - name: intltool
+    cleanup:
+      - '*'
+    sources:
+      - type: archive
+        url: https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz
+        mirror-urls:
+          - https://sources.suse.com/SUSE:SLE-15-SP7:Update:BCI/000product/ca527df4d03bf96a67854a8ed2f0c64b/INCLUDED/SUSE:SLE-15-SP6:GA::intltool::45f77273c3f2ef792fa697b444183beb/intltool-0.51.0.tar.gz
+          - https://mirror-hk.koddos.net/lfs/lfs-packages/12.0/intltool-0.51.0.tar.gz
+          - https://gstreamer.freedesktop.org/src/mirror/intltool-0.51.0.tar.gz
+        sha256: 67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd
+      - type: patch
+        path: flatpak/patches/intltool-perl5.26-regex-fixes.patch
+
+  - name: libdbusmenu
+    buildsystem: autotools
+    build-options:
+      cflags: -Wno-error
+    config-opts:
+      - --libdir=/app/lib
+      - --with-gtk=3
+      - --disable-dumper
+      - --disable-static
+      - --disable-tests
+      - --disable-gtk-doc
+      - --enable-introspection=no
+      - --disable-vala
+    cleanup:
+      - /libexec
+    sources:
+      - type: archive
+        url: https://launchpad.net/libdbusmenu/16.04/16.04.0/+download/libdbusmenu-16.04.0.tar.gz
+        mirror-urls:
+          - https://sources.suse.com/SUSE:SLFO:Main:Build/libdbusmenu/a5b3e4717f09f90f9cd5568a5f933e8d/libdbusmenu-16.04.0.tar.gz
+          - https://mirror.math.princeton.edu/pub/frugalware/frugalware-2.1/source/xlib/libdbusmenu/libdbusmenu-16.04.0.tar.gz
+          - https://ftp.fr.openbsd.org/pub/OpenBSD/distfiles/libdbusmenu-16.04.0.tar.gz
+        sha256: b9cc4a2acd74509435892823607d966d424bd9ad5d0b00938f27240a1bfa878a
+      - type: patch
+        path: flatpak/patches/libdbusmenu-fix-valgrind-conditional.patch
+
+  - name: ayatana-ido
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DENABLE_INTROSPECTION=OFF
+    sources:
+      - type: git
+        url: https://github.com/AyatanaIndicators/ayatana-ido.git
+        tag: 0.10.4
+        commit: f968079b09e2310fefc3fc307359025f1c74b3eb
+      - type: patch
+        path: flatpak/patches/ayatana-ido-make-introspection-configurable.patch
+
+  - name: libayatana-indicator
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_INSTALL_LIBDIR=lib
+    cleanup:
+      - /libexec
+      - /share
+    sources:
+      - type: git
+        url: https://github.com/AyatanaIndicators/libayatana-indicator.git
+        tag: 0.9.4
+        commit: 611bb384b73fa6311777ba4c41381a06f5b99dad
+
+  - name: libayatana-appindicator
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DENABLE_BINDINGS_MONO=NO
+      - -DENABLE_BINDINGS_VALA=NO
+      - -DENABLE_GTKDOC=NO
+    sources:
+      - type: git
+        url: https://github.com/AyatanaIndicators/libayatana-appindicator.git
+        tag: 0.5.94
+        commit: 31e8bb083b307e1cc96af4874a94707727bd1e79
+
+  - name: dbx
+    buildsystem: simple
+    build-commands:
+      - ar x DBX.deb
+      - tar -xf data.tar.*
+      - install -d /app/bin /app/lib /app/share/applications /app/share/metainfo /app/share/icons/hicolor/32x32/apps /app/share/icons/hicolor/128x128/apps /app/share/icons/hicolor/256x256@2/apps
+      - |
+        if [ -x usr/bin/dbx ]; then
+          install -Dm755 usr/bin/dbx /app/bin/dbx.real
+        elif [ -x usr/bin/DBX ]; then
+          install -Dm755 usr/bin/DBX /app/bin/dbx.real
+        else
+          echo "error: no DBX executable found in usr/bin" >&2
+          find usr/bin -maxdepth 1 \( -type f -o -type l \) -printf '  %p\n' >&2
+          exit 1
+        fi
+      - |
+        for libdir in usr/lib/DBX usr/lib/dbx usr/lib/com.dbx.app; do
+          if [ -d "$libdir" ]; then
+            cp -a "$libdir" /app/lib/
+          fi
+        done
+      - |
+        if [ -e /app/lib/libayatana-appindicator3.so.1 ] && [ ! -e /app/lib/libappindicator3.so.1 ]; then
+          ln -s libayatana-appindicator3.so.1 /app/lib/libappindicator3.so.1
+        fi
+      - install -Dm755 dbx-wrapper /app/bin/dbx
+      - install -Dm644 com.dbx.app.desktop /app/share/applications/com.dbx.app.desktop
+      - install -Dm644 com.dbx.app.metainfo.xml /app/share/metainfo/com.dbx.app.metainfo.xml
+      - install -Dm644 usr/share/icons/hicolor/32x32/apps/dbx.png /app/share/icons/hicolor/32x32/apps/com.dbx.app.png
+      - install -Dm644 usr/share/icons/hicolor/128x128/apps/dbx.png /app/share/icons/hicolor/128x128/apps/com.dbx.app.png
+      - install -Dm644 usr/share/icons/hicolor/256x256@2/apps/dbx.png /app/share/icons/hicolor/256x256@2/apps/com.dbx.app.png
+    sources:
+      - type: file
+        url: @DBX_DEB_URL@
+        sha256: @DBX_DEB_SHA256@
+        dest-filename: DBX.deb
+      - type: file
+        path: flatpak/dbx-wrapper
+      - type: file
+        path: flatpak/com.dbx.app.desktop
+      - type: file
+        path: build/generated/com.dbx.app.metainfo.xml

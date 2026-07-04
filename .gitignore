@@ -1,0 +1,8 @@
+.flatpak-builder/
+.flatpak-build-dir/
+.flatpak-repo/
+build/
+dist/
+*.flatpak
+com.dbx.app.yml
+__pycache__/
